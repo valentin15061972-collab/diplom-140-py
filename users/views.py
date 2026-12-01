@@ -103,7 +103,7 @@ class ContactListView(APIView):
     serializer_class = ContactSerializer
 
     def get(self, request):
-        contacts = Contact.objects.all()
+        contacts = Contact.objects.filter(user=self.request.user)
         serializer = ContactSerializer(contacts, many=True)
         return Response(serializer.data)
 
