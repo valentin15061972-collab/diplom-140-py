@@ -1,12 +1,12 @@
 """Представления для аутентификации, регистрации и управления контактами."""
 
 from django.contrib.auth import authenticate
-from rest_framework import status
+from rest_framework import status, viewsets
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.generics import RetrieveUpdateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import RetrieveUpdateAPIView
 from django.core.mail import send_mail
 from django.conf import settings
 from .models import User, Contact, ConfirmEmailToken
@@ -71,7 +71,7 @@ class LoginAccountView(APIView):
         if serializer.is_valid():
             user = authenticate(
                 request,
-                username=serializer.validated_data['email'],
+                email=serializer.validated_data['email'],
                 password=serializer.validated_data['password'],
             )
             if user and user.is_active:
@@ -95,20 +95,10 @@ class AccountDetailsView(RetrieveUpdateAPIView):
         return self.request.user
 
 
-class ContactDetailView(RetrieveUpdateDestroyAPIView):
+class ContactDetailView(viewsets.ModelViewSet):
     """Управление адресами доставки."""
+    queryset = Contact.objects.all()
     permission_classes = [IsAuthenticated]
     serializer_class = ContactSerializer
 
-    def get_queryset(self):
-        return Contact.objects.filter(user=self.request.user)
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
-
-    def destroy(self, request, *args, **kwargs):
-        """Удаление одного адреса доставки по ID."""
-        contact = self.get_queryset().get(pk=kwargs['pk'])
-        contact.delete()
-        return Response({'status': 'deleted'}, status=status.HTTP_204_NO_CONTENT)
 
