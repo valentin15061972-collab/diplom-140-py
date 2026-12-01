@@ -12,6 +12,6 @@ urlpatterns = [
     path('login', LoginAccountView.as_view()),
     path('details', AccountDetailsView.as_view()),
     path('contacts', ContactListView.as_view()),
-    path('contact/<int:pk>', ContactDetailView.as_view()),
+    path('contacts/<int:pk>', ContactDetailView.as_view()),
 
 ]
