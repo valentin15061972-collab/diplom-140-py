@@ -11,7 +11,7 @@ urlpatterns = [
     path('register/confirm', ConfirmAccountView.as_view()),
     path('login', LoginAccountView.as_view()),
     path('details', AccountDetailsView.as_view()),
-    path('contacts', ContactDetailView.as_view()),
-    path('contacts/<int:pk>', ContactListView.as_view()),
+    path('contacts', ContactListView.as_view()),
+    path('contacts/<int:pk>', ContactDetailView.as_view()),
 
 ]
