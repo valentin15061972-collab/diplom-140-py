@@ -1,7 +1,6 @@
 """Представления для аутентификации, регистрации и управления контактами."""
 
 from django.contrib.auth import authenticate
-from django.http import Http404
 from rest_framework import status, generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -107,7 +106,6 @@ class ContactListView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
-
 
 
 class ContactDetailView(generics.RetrieveUpdateDestroyAPIView):
