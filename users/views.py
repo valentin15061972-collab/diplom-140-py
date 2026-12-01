@@ -99,6 +99,9 @@ class AccountDetailsView(RetrieveUpdateAPIView):
 
 class ContactListView(APIView):
     """Список контактов и создание нового контакта."""
+    permission_classes = [IsAuthenticated]
+    serializer_class = ContactSerializer
+
     def get(self, request):
         contacts = Contact.objects.all()
         serializer = ContactSerializer(contacts, many=True)
