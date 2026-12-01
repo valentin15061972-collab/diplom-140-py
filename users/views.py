@@ -1,7 +1,8 @@
 """Представления для аутентификации, регистрации и управления контактами."""
 
 from django.contrib.auth import authenticate
-from rest_framework import status, viewsets
+from django.http import Http404
+from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
@@ -10,7 +11,8 @@ from rest_framework.generics import RetrieveUpdateAPIView
 from django.core.mail import send_mail
 from django.conf import settings
 from .models import User, Contact, ConfirmEmailToken
-from .serializers import UserSerializer, UserRegisterSerializer, ContactSerializer, LoginSerializer
+from .serializers import (UserSerializer, UserRegisterSerializer,
+                          ContactSerializer, LoginSerializer)
 
 
 class RegisterAccountView(APIView):
@@ -95,10 +97,32 @@ class AccountDetailsView(RetrieveUpdateAPIView):
         return self.request.user
 
 
-class ContactDetailView(viewsets.ModelViewSet):
+class ContactDetailView(APIView):
     """Управление адресами доставки."""
-    queryset = Contact.objects.all()
     permission_classes = [IsAuthenticated]
     serializer_class = ContactSerializer
 
+    def get_object(self, pk):
+        try:
+            return Contact.objects.get(pk=pk)
+        except Contact.DoesNotExist:
+            raise Http404
+
+    def get(self, request, pk, format=None):
+        contact = self.get_object(pk)
+        serializer = ContactSerializer(contact)
+        return Response(serializer.data)
+
+    def put(self, request, pk, format=None):
+        contact = self.get_object(pk)
+        serializer = ContactSerializer(contact, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, pk, format=None):
+        contact = self.get_object(pk)
+        contact.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
