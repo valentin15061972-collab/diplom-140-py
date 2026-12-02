@@ -1,7 +1,7 @@
 """Представления для аутентификации, регистрации и управления контактами."""
 
 from django.contrib.auth import authenticate
-from rest_framework import status, generics
+from rest_framework import status, viewsets
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
@@ -96,19 +96,7 @@ class AccountDetailsView(RetrieveUpdateAPIView):
         return self.request.user
 
 
-class ContactListView(generics.ListCreateAPIView):
-    """Список контактов и создание нового контакта."""
-    permission_classes = [IsAuthenticated]
-    serializer_class = ContactSerializer
-
-    def get_queryset(self):
-        return Contact.objects.filter(user=self.request.user)
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
-
-
-class ContactDetailView(generics.RetrieveUpdateDestroyAPIView):
+class ContactDetailView(viewsets.ModelViewSet):
     """Управление адресами доставки."""
     serializer_class = ContactSerializer
     permission_classes = [IsAuthenticated]
