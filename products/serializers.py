@@ -1,7 +1,9 @@
 """Сериализаторы для работы с товарами, магазинами и категориями."""
 
 from rest_framework import serializers
-from .models import Shop, Category, Product, ProductInfo, Parameter, ProductParameter
+from .models import (
+    Shop, Category, Product, ProductInfo, Parameter, ProductParameter
+)
 
 
 class ShopSerializer(serializers.ModelSerializer):
@@ -49,8 +51,14 @@ class ProductListSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'category', 'shops']
 
     def get_shops(self, obj):
-        product_infos = ProductInfo.objects.filter(product=obj).select_related('shop')
-        return [{'shop': pi.shop.name, 'price': str(pi.price), 'quantity': pi.quantity,} for pi in product_infos]
+        product_infos = (
+            ProductInfo.objects.filter(product=obj).select_related('shop')
+        )
+        return [
+            {'shop': pi.shop.name, 'price': str(pi.price),
+             'quantity': pi.quantity,
+             } for pi in product_infos
+        ]
 
 
 class ProductDetailSerializer(serializers.ModelSerializer):

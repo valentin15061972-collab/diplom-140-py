@@ -6,8 +6,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from .imports import import_from_uploaded_file
 from .models import Shop, Category, Product
-from .serializers import ShopSerializer, CategorySerializer, ProductListSerializer, ProductDetailSerializer
-
+from .serializers import (
+    ShopSerializer, CategorySerializer, ProductListSerializer,
+    ProductDetailSerializer
+)
 
 
 class ShopListView(ListAPIView):
@@ -33,16 +35,25 @@ class ProductListView(ListAPIView):
     ordering_fields = ['name', 'category__name']
 
     def get_queryset(self):
-        queryset = Product.objects.select_related('category').prefetch_related('product_info__shop')
+        queryset = (
+            Product.objects.select_related('category')
+            .prefetch_related('product_info__shop')
+        )
         shop_id = self.request.query_params.get('shop')
         if shop_id:
-            queryset = queryset.filter(product_info__shop_id=shop_id).distinct()
+            queryset = queryset.filter(
+                product_info__shop_id=shop_id
+            ).distinct()
         return queryset
 
 
 class ProductDetailView(RetrieveAPIView):
     """Детальная информация о товаре."""
-    queryset = Product.objects.prefetch_related('product_info__parameters', 'product_info__shop')
+    queryset = (
+        Product.objects.prefetch_related(
+            'product_info__parameters', 'product_info__shop'
+        )
+    )
     serializer_class = ProductDetailSerializer
     permission_classes = [IsAuthenticated]
 
@@ -53,17 +64,25 @@ class ProductImportView(APIView):
 
     def post(self, request, *args, **kwargs):
         if request.user.type != 'shop':
-            return Response({'error': 'Импорт доступен только для магазинов-поставщиков.'}, status=status.HTTP_403_FORBIDDEN,)
+            return Response(
+                {'error': 'Импорт доступен только для магазинов-поставщиков.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         file_obj = request.FILES.get('file')
         if not file_obj:
-            return Response({'error': 'Файл не передан.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': 'Файл не передан.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         shop_name = None  # Определяем имя магазина по пользователю
         if hasattr(request.user, 'shop') and request.user.shop:
             shop_name = request.user.shop.name
         try:
             result = import_from_uploaded_file(file_obj, shop_name)
         except Exception as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': str(e)}, status=status.HTTP_400_BAD_REQUEST
+            )
         return Response({
             'status': 'ok',
             'created': result['created'],

@@ -3,7 +3,9 @@
 import json
 import yaml
 from decimal import Decimal
-from .models import Shop, Category, Product, ProductInfo, Parameter, ProductParameter
+from .models import (
+    Shop, Category, Product, ProductInfo, Parameter, ProductParameter
+)
 
 
 def import_from_dict(data, shop_name):
@@ -11,7 +13,7 @@ def import_from_dict(data, shop_name):
        Импортирует товары из словаря data в магазин shop_name.
        Возвращает словарь с результатами импорта.
     """
-    result = {'created': 0, 'updated': 0, 'errors': [],}
+    result = {'created': 0, 'updated': 0, 'errors': [], }
     shop, _ = Shop.objects.get_or_create(name=shop_name)
     # Импорт категорий
     categories_map = {}
@@ -24,9 +26,11 @@ def import_from_dict(data, shop_name):
         try:
             category = categories_map.get(good.get('category'))
             if not category:
-                result['errors'].append(f"Товар {good['id']}: категория не найдена.")
+                result['errors'].append(f"{good['id']}: категория не найдена.")
                 continue
-            product, _ = Product.objects.get_or_create(name=good['name'], defaults={'category': category},)
+            product, _ = Product.objects.get_or_create(
+                name=good['name'], defaults={'category': category},
+            )
             if product.category != category:
                 product.category = category
                 product.save()

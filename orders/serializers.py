@@ -7,14 +7,28 @@ from users.serializers import ContactSerializer
 
 class OrderItemSerializer(serializers.ModelSerializer):
     """Сериализатор позиции заказа."""
-    product_name = serializers.CharField(source='product_info.product.name', read_only=True)
+    product_name = serializers.CharField(
+        source='product_info.product.name', read_only=True
+    )
     shop_name = serializers.CharField(source='shop.name', read_only=True)
-    price = serializers.DecimalField(source='product_info.price', max_digits=10, decimal_places=2, read_only=True)
+    price = serializers.DecimalField(
+        source='product_info.price',
+        max_digits=10,
+        decimal_places=2,
+        read_only=True
+    )
     total_cost = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItem
-        fields = ['id', 'product_name', 'shop_name', 'price', 'quantity', 'total_cost']
+        fields = [
+            'id',
+            'product_name',
+            'shop_name',
+            'price',
+            'quantity',
+            'total_cost'
+        ]
         read_only_fields = ['id']
 
     def get_total_cost(self, obj):
@@ -47,7 +61,15 @@ class OrderDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ['id', 'created_at', 'status', 'contact', 'items', 'total_sum', 'total_quantity',]
+        fields = [
+            'id',
+            'created_at',
+            'status',
+            'contact',
+            'items',
+            'total_sum',
+            'total_quantity',
+        ]
 
     def get_total_sum(self, obj):
         return str(obj.total_sum)

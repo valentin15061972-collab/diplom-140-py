@@ -20,7 +20,9 @@ class User(AbstractUser):
 
 class Contact(models.Model):
     """Адрес доставки пользователя."""
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='contacts')
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='contacts'
+    )
     city = models.CharField(max_length=50)
     street = models.CharField(max_length=100)
     house = models.CharField(max_length=15)
@@ -33,7 +35,9 @@ class Contact(models.Model):
 
 class ConfirmEmailToken(models.Model):
     """Токен подтверждения email при регистрации."""
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='confirm_tokens')
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='confirm_tokens'
+    )
     token = models.CharField(max_length=64, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

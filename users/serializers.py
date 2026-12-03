@@ -11,7 +11,16 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'company', 'type', 'contacts',]
+        fields = [
+            'id',
+            'username',
+            'email',
+            'first_name',
+            'last_name',
+            'company',
+            'type',
+            'contacts',
+        ]
         read_only_fields = ['id']
 
     def get_contacts(self, obj):
@@ -20,17 +29,31 @@ class UserSerializer(serializers.ModelSerializer):
 
 class UserRegisterSerializer(serializers.ModelSerializer):
     """Сериализатор регистрации."""
-    password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
+    password = serializers.CharField(
+        write_only=True, required=True, validators=[validate_password]
+    )
     password2 = serializers.CharField(write_only=True, required=True)
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'company', 'type', 'password', 'password2',]
+        fields = [
+            'id',
+            'username',
+            'email',
+            'first_name',
+            'last_name',
+            'company',
+            'type',
+            'password',
+            'password2',
+        ]
         read_only_fields = ['id']
 
     def validate(self, attrs):
         if attrs['password'] != attrs['password2']:
-            raise serializers.ValidationError({'password': 'Пароли не совпадают.'})
+            raise serializers.ValidationError(
+                {'password': 'Пароли не совпадают.'}
+            )
         return attrs
 
     def create(self, validated_data):

@@ -1,7 +1,7 @@
 """Представления для аутентификации, регистрации и управления контактами."""
 
 from django.contrib.auth import authenticate
-from rest_framework import status, viewsets, request
+from rest_framework import status, viewsets
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
@@ -46,21 +46,33 @@ class ConfirmAccountView(APIView):
         email = request.data.get('email')
         token = request.data.get('token')
         if not email or not token:
-            return Response({'error': 'Необходимо указать email и token.'}, status=status.HTTP_400_BAD_REQUEST,)
+            return Response(
+                {'error': 'Необходимо указать email и token.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
             user = User.objects.get(email=email)
         except User.DoesNotExist:
-            return Response({'error': 'Пользователь не найден.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': 'Пользователь не найден.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         try:
             token_obj = ConfirmEmailToken.objects.get(user=user, token=token)
         except ConfirmEmailToken.DoesNotExist:
-            return Response({'error': 'Неверный токен.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': 'Неверный токен.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         user.is_active = True
         user.save()
         token_obj.delete()
-        return Response({'status': 'ok', 'message': 'Регистрация подтверждена.'})
+        return Response(
+            {'status': 'ok', 'message': 'Регистрация подтверждена.'},
+            status=status.HTTP_201_CREATED
+        )
 
 
 class LoginAccountView(APIView):
@@ -82,8 +94,9 @@ class LoginAccountView(APIView):
                     'token': token.key,
                 })
             return Response(
-                {'error': 'Неверный email или пароль, либо аккаунт не активирован.'},
-                      status=status.HTTP_400_BAD_REQUEST,)
+                {'error': 'Неверный email или пароль.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 

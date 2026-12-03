@@ -9,9 +9,13 @@ from rest_framework.permissions import IsAuthenticated
 from users.models import Contact
 from products.models import ProductInfo, Shop
 from .models import Order, OrderItem
-from .tasks import send_order_confirmation_email_task, send_invoice_to_admin_task
-from .serializers import (OrderSerializer, OrderDetailSerializer, BasketItemSerializer,
-                          OrderConfirmSerializer, OrderStatusSerializer,)
+from .tasks import (
+    send_order_confirmation_email_task, send_invoice_to_admin_task
+)
+from .serializers import (
+    OrderSerializer, OrderDetailSerializer, BasketItemSerializer,
+    OrderConfirmSerializer, OrderStatusSerializer,
+)
 
 
 class BasketView(APIView):
@@ -28,15 +32,25 @@ class BasketView(APIView):
         """Добавление товара в корзину."""
         serializer = BasketItemSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                serializer.errors, status=status.HTTP_400_BAD_REQUEST
+            )
         product_info_id = serializer.validated_data['product_info_id']
         quantity = serializer.validated_data['quantity']
         try:
-            product_info = ProductInfo.objects.select_related('shop', 'product').get(id=product_info_id)
+            product_info = (ProductInfo.objects.select_related(
+                'shop', 'product').get(id=product_info_id)
+            )
         except ProductInfo.DoesNotExist:
-            return Response({'error': 'Товар не найден.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': 'Товар не найден.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         if product_info.quantity < quantity:
-            return Response({'error': f'Недостаточно товара. Доступно: {product_info.quantity}.'}, status=status.HTTP_400_BAD_REQUEST,)
+            return Response(
+                {'error': f'Мало товара. Доступно: {product_info.quantity}.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         order = self.get_or_create_basket(request.user)
         order_item, created = OrderItem.objects.get_or_create(
             order=order,
@@ -48,26 +62,38 @@ class BasketView(APIView):
             order_item.quantity += quantity
             order_item.save()
 
-        return Response({'status': 'ok', 'message': 'Товар добавлен в корзину.'})
+        return Response(
+            {'status': 'ok', 'message': 'Товар добавлен в корзину.'}
+        )
 
     def delete(self, request, *args, **kwargs):
         """Удаление товара из корзины."""
         serializer = BasketItemSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                serializer.errors, status=status.HTTP_400_BAD_REQUEST
+            )
         product_info_id = serializer.validated_data['product_info_id']
         order = self.get_or_create_basket(request.user)
         try:
-            order_item = OrderItem.objects.get(order=order, product_info_id=product_info_id,)
+            order_item = OrderItem.objects.get(
+                order=order,
+                product_info_id=product_info_id,
+            )
         except OrderItem.DoesNotExist:
-            return Response({'error': 'Товар не найден в корзине.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response(
+                {'error': 'Товар не найден в корзине.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
         quantity_to_remove = serializer.validated_data['quantity']
         if order_item.quantity <= quantity_to_remove:
             order_item.delete()
         else:
             order_item.quantity -= quantity_to_remove
             order_item.save()
-        return Response({'status': 'ok', 'message': 'Товар удалён из корзины.'})
+        return Response(
+            {'status': 'ok', 'message': 'Товар удалён из корзины.'}
+        )
 
     def get_or_create_basket(self, user):
         """Получить или создать корзину (заказ со статусом 'new')."""
@@ -83,24 +109,37 @@ class OrderListView(ListAPIView):
     ordering = ['-created_at']
 
     def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).exclude(status='new').prefetch_related('items')
+        return (
+            Order.objects.filter(user=self.request.user)
+            .exclude(status='new').
+            prefetch_related('items')
+        )
 
     def post(self, request, *args, **kwargs):
         """Подтверждение заказа — перевод из корзины в заказ."""
         serializer = OrderConfirmSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                serializer.errors, status=status.HTTP_400_BAD_REQUEST
+            )
         contact_id = serializer.validated_data['contact_id']
         try:
             contact = Contact.objects.get(id=contact_id, user=request.user)
         except Contact.DoesNotExist:
-            return Response({'error': 'Адрес доставки не найден.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': 'Адрес доставки не найден.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         try:
             order = Order.objects.get(user=request.user, status='new')
         except Order.DoesNotExist:
-            return Response({'error': 'Корзина пуста.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': 'Корзина пуста.'}, status=status.HTTP_400_BAD_REQUEST
+            )
         if not order.items.exists():
-            return Response({'error': 'Корзина пуста.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': 'Корзина пуста.'}, status=status.HTTP_400_BAD_REQUEST
+            )
         with transaction.atomic():
             order.confirm(contact)
         items_summary = self._build_items_summary(order)
@@ -145,7 +184,12 @@ class OrderDetailView(RetrieveAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).prefetch_related('items__product_info__product')
+        return (
+            Order.objects.filter(
+                user=self.request.user
+            )
+            .prefetch_related('items__product_info__product')
+        )
 
 
 class OrderStatusView(APIView):
@@ -162,7 +206,9 @@ class OrderStatusView(APIView):
         try:
             order = Order.objects.get(id=pk)
         except Order.DoesNotExist:
-            return Response({'error': 'Заказ не найден.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response(
+                {'error': 'Заказ не найден.'}, status=status.HTTP_404_NOT_FOUND
+            )
         # Для магазина-поставщика — проверяем, что заказ содержит его товары
         if request.user.type == 'shop':
             try:
@@ -179,7 +225,9 @@ class OrderStatusView(APIView):
                 )
         serializer = OrderStatusSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                serializer.errors, status=status.HTTP_400_BAD_REQUEST
+            )
         order.status = serializer.validated_data['status']
         order.save()
         return Response({
