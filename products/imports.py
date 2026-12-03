@@ -33,8 +33,8 @@ def import_from_dict(data, shop_name):
 
             product_info, created = ProductInfo.objects.update_or_create(
                 shop=shop,
+                product=product,
                 defaults={
-                    'product': product,
                     'quantity': good.get('quantity', 0),
                     'price': Decimal(str(good.get('price', 0))),
                 },
