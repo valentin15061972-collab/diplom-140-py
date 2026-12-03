@@ -43,7 +43,7 @@ POST /api/users/register (Регистрация)
 POST /api/users/register/confirm (Подтверждение регистрации) 
 POST /api/users/login (Авторизация (получение токена))
 GET/PUT/PATCH /api/users/details (Данные пользователя)
-GET/POST /api/users/contacts (Адреса доставки)
+GET/POST /api/users/contacts (Список/создание адресов доставки)
 GET/PUT/PATCH/DELETE /api/users/contacts/{id} (Адрес доставки)
 
  # Товары
