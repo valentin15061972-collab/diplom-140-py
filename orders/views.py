@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.permissions import IsAuthenticated
 from users.models import Contact
-from products.models import ProductInfo
+from products.models import ProductInfo, Shop
 from .models import Order, OrderItem
 from .tasks import send_order_confirmation_email_task, send_invoice_to_admin_task
 from .serializers import (OrderSerializer, OrderDetailSerializer, BasketItemSerializer,
@@ -163,14 +163,25 @@ class OrderStatusView(APIView):
             order = Order.objects.get(id=pk)
         except Order.DoesNotExist:
             return Response({'error': 'Заказ не найден.'}, status=status.HTTP_404_NOT_FOUND)
-
+        # Для магазина-поставщика — проверяем, что заказ содержит его товары
+        if request.user.type == 'shop':
+            try:
+                shop = request.user.shop
+            except Shop.DoesNotExist:
+                return Response(
+                    {'error': 'У пользователя не указан магазин.'},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            if not order.items.filter(shop=shop).exists():
+                return Response(
+                    {'error': 'Заказ не содержит товаров вашего магазина.'},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
         serializer = OrderStatusSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
         order.status = serializer.validated_data['status']
         order.save()
-
         return Response({
             'status': 'ok',
             'order_id': order.id,
