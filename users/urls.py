@@ -7,7 +7,7 @@ from .views import (RegisterAccountView, ConfirmAccountView, LoginAccountView,
 
 
 router = DefaultRouter()
-router.register('contacts', ContactViewSet, basename='contacts')
+router.register('contacts', ContactViewSet, basename='contact')
 
 urlpatterns = [
     path('register', RegisterAccountView.as_view()),
