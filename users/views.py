@@ -109,7 +109,7 @@ class AccountDetailsView(RetrieveUpdateAPIView):
         return self.request.user
 
 
-class ContactDetailView(viewsets.ModelViewSet):
+class ContactViewSet(viewsets.ModelViewSet):
     """Управление адресами доставки."""
     queryset = Contact.objects.all()
     serializer_class = ContactSerializer
