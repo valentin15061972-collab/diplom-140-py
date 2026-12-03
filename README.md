@@ -42,8 +42,9 @@ python manage.py runserver
 POST /api/users/register (Регистрация) 
 POST /api/users/register/confirm (Подтверждение регистрации) 
 POST /api/users/login (Авторизация (получение токена))
-GET/PUT /api/users/details (Данные пользователя)
-GET/POST/DELETE /api/users/contacts (Адреса доставки)
+GET/PUT/PATCH /api/users/details (Данные пользователя)
+GET/POST /api/users/contacts (Адреса доставки)
+GET/PUT/PATCH/DELETE /api/users/contacts/{id} (Адрес доставки)
 
  # Товары
 GET /api/products/shops (Список магазинов)
@@ -53,11 +54,8 @@ GET /api/products/{id} (Детальная информация о товаре)
 POST /api/products/importer (Импорт товаров (магазин-поставщик))
 
  # Заказы
-GET /api/orders/basket (Просмотр корзины)
-POST /api/orders/basket (Добавить товар в корзину)
-DELETE /api/orders/basket (Удалить товар из корзины)
-GET /api/orders/list_orders (Список заказов)
-POST /api/orders/list_orders (Подтверждение заказа)
+GET/POST/DELETE /api/orders/basket (Управление корзиной)
+GET/POST /api/orders/list_orders (Управление заказами)
 GET /api/orders/{id} (Детали заказа)
 PUT /api/orders/{id}/status (Изменение статуса заказа)
 
