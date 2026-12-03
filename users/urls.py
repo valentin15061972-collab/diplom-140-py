@@ -3,11 +3,11 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 from .views import (RegisterAccountView, ConfirmAccountView, LoginAccountView,
-                    AccountDetailsView, ContactDetailView)
+                    AccountDetailsView, ContactViewSet)
 
 
 router = DefaultRouter()
-router.register('contacts', ContactDetailView, basename='contacts')
+router.register('contacts', ContactViewSet, basename='contacts')
 
 urlpatterns = [
     path('register', RegisterAccountView.as_view()),
