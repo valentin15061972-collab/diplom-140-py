@@ -2,16 +2,20 @@
 
 from django.urls import path
 from rest_framework.routers import DefaultRouter
-from .views import (RegisterAccountView, ConfirmAccountView, LoginAccountView,
-                    AccountDetailsView, ContactViewSet)
-
+from .views import (
+    RegisterAccountView,
+    ConfirmAccountView,
+    LoginAccountView,
+    AccountDetailsView,
+    ContactViewSet,
+)
 
 router = DefaultRouter()
-router.register('contacts', ContactViewSet, basename='contact')
+router.register("contacts", ContactViewSet, basename="contact")
 
 urlpatterns = [
-    path('register', RegisterAccountView.as_view()),
-    path('register/confirm', ConfirmAccountView.as_view()),
-    path('login', LoginAccountView.as_view()),
-    path('details', AccountDetailsView.as_view()),
+    path("register", RegisterAccountView.as_view()),
+    path("register/confirm", ConfirmAccountView.as_view()),
+    path("login", LoginAccountView.as_view()),
+    path("details", AccountDetailsView.as_view()),
 ] + router.urls

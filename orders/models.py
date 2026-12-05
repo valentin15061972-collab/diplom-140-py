@@ -1,34 +1,31 @@
-"""Модели для работы заказов и позиций заказа. """
+"""Модели для работы заказов и позиций заказа."""
 
 from django.core.validators import MinValueValidator
 from django.db import models
-from products.models import Shop, ProductInfo
-from users.models import User, Contact
+from products.models import ProductInfo, Shop
+from users.models import Contact, User
 
 
 class Order(models.Model):
     """Заказ пользователя."""
+
     STATUS_CHOICES = [
-        ('new', 'новый'),
-        ('confirmed', 'подтверждён'),
-        ('sent', 'отправлен'),
-        ('delivered', 'доставлен'),
-        ('canceled', 'отменён')
+        ("new", "новый"),
+        ("confirmed", "подтверждён"),
+        ("sent", "отправлен"),
+        ("delivered", "доставлен"),
+        ("canceled", "отменён"),
     ]
 
-    user = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name='orders'
-    )
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="orders")
     created_at = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(
-        max_length=20, choices=STATUS_CHOICES, default='new'
-    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="new")
     contact = models.ForeignKey(
-        Contact, on_delete=models.SET_NULL, blank=True, null=True, related_name='orders'
+        Contact, on_delete=models.SET_NULL, blank=True, null=True, related_name="orders"
     )
 
     def __str__(self):
-        return f'Заказ: {self.id} — {self.user.email} — {self.status}'
+        return f"Заказ: {self.id} — {self.user.email} — {self.status}"
 
     @property
     def total_sum(self):
@@ -42,28 +39,23 @@ class Order(models.Model):
 
     def confirm(self, contact):
         """Подтверждение заказа с привязкой адреса доставки."""
-        self.status = 'confirmed'
+        self.status = "confirmed"
         self.contact = contact
         self.save()
 
 
 class OrderItem(models.Model):
     """Позиция в заказе (товар из конкретного магазина)."""
-    order = models.ForeignKey(
-        Order, on_delete=models.CASCADE, related_name='items'
-    )
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
     product_info = models.ForeignKey(
-        ProductInfo, on_delete=models.CASCADE, related_name='order_items'
+        ProductInfo, on_delete=models.CASCADE, related_name="order_items"
     )
-    shop = models.ForeignKey(
-        Shop, on_delete=models.CASCADE, related_name='order_shops'
-    )
-    quantity = models.PositiveIntegerField(
-        validators=[MinValueValidator(1)], default=1
-    )
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name="order_shops")
+    quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)], default=1)
 
     def __str__(self):
-        return f'{self.product_info.product.name} x {self.quantity}'
+        return f"{self.product_info.product.name} x {self.quantity}"
 
     @property
     def total_cost(self):
